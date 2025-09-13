@@ -12,37 +12,46 @@ function LinkGame(config) {
   this.rows = config.rows + 2 || 8; // 行数
   this.level = config.level || 0; // 等级
   this.leftDisorderTime = 5; // 剩余重排次数
-  this.gifts = [ // 小图片集合
-    'images/gifts/0.png',
-    'images/gifts/1.png',
-    'images/gifts/2.png',
-    'images/gifts/3.png',
-    'images/gifts/4.png',
-    'images/gifts/5.png',
-    'images/gifts/6.png',
-    'images/gifts/7.png',
-    'images/gifts/8.png',
-    'images/gifts/9.png',
-    'images/gifts/10.png',
-    'images/gifts/11.png',
-    'images/gifts/12.png',
-    'images/gifts/13.png',
-    'images/gifts/14.png',
-    'images/gifts/15.png',
-    'images/gifts/16.png',
-    'images/gifts/17.png',
-    'images/gifts/18.png',
-    'images/gifts/19.png',
-    'images/gifts/20.png',
-    'images/gifts/21.png',
-    'images/gifts/22.png',
-    'images/gifts/23.png',
-    'images/gifts/24.png',
-    'images/gifts/25.png',
-    'images/gifts/26.png',
-    'images/gifts/27.png',
-    'images/gifts/28.png',
-  ];
+
+  // 检查是否有自定义图片，如果有则使用自定义图片，否则使用默认图片
+  if (customImageManager && customImageManager.hasImages()) {
+    this.gifts = customImageManager.getImages();
+    console.log('使用自定义图片，共', this.gifts.length, '张');
+  } else {
+    // 默认小图片集合
+    this.gifts = [
+      'images/gifts/0.png',
+      'images/gifts/1.png',
+      'images/gifts/2.png',
+      'images/gifts/3.png',
+      'images/gifts/4.png',
+      'images/gifts/5.png',
+      'images/gifts/6.png',
+      'images/gifts/7.png',
+      'images/gifts/8.png',
+      'images/gifts/9.png',
+      'images/gifts/10.png',
+      'images/gifts/11.png',
+      'images/gifts/12.png',
+      'images/gifts/13.png',
+      'images/gifts/14.png',
+      'images/gifts/15.png',
+      'images/gifts/16.png',
+      'images/gifts/17.png',
+      'images/gifts/18.png',
+      'images/gifts/19.png',
+      'images/gifts/20.png',
+      'images/gifts/21.png',
+      'images/gifts/22.png',
+      'images/gifts/23.png',
+      'images/gifts/24.png',
+      'images/gifts/25.png',
+      'images/gifts/26.png',
+      'images/gifts/27.png',
+      'images/gifts/28.png',
+    ];
+    console.log('使用默认图片');
+  }
   this.nums = [
     'images/0.png',
     'images/1.png',
@@ -78,12 +87,134 @@ function LinkGame(config) {
   return this;
 }
 
+// 自定义图片管理器
+function CustomImageManager() {
+  this.customImages = [];
+  this.loadFromStorage();
+}
+
+CustomImageManager.prototype = {
+  // 从localStorage加载自定义图片
+  loadFromStorage: function () {
+    try {
+      const storedImages = localStorage.getItem('linklink_custom_images');
+      if (storedImages) {
+        this.customImages = JSON.parse(storedImages);
+        console.log('加载了存储的自定义图片:', this.customImages.length, '张');
+      }
+    } catch (e) {
+      console.error('加载存储的自定义图片失败:', e);
+      this.customImages = [];
+    }
+  },
+
+  // 保存自定义图片到localStorage
+  saveToStorage: function () {
+    try {
+      localStorage.setItem('linklink_custom_images', JSON.stringify(this.customImages));
+      console.log('保存自定义图片到存储:', this.customImages.length, '张');
+    } catch (e) {
+      console.error('保存自定义图片失败:', e);
+    }
+  },
+
+  // 添加图片
+  addImage: function (imageUrl) {
+    this.customImages.push(imageUrl);
+    this.saveToStorage();
+  },
+
+  // 删除图片
+  removeImage: function (index) {
+    if (index >= 0 && index < this.customImages.length) {
+      this.customImages.splice(index, 1);
+      this.saveToStorage();
+      return true;
+    }
+    return false;
+  },
+
+  // 获取所有图片
+  getImages: function () {
+    return this.customImages;
+  },
+
+  // 检查是否有自定义图片
+  hasImages: function () {
+    return this.customImages.length > 0;
+  },
+
+  // 清空所有自定义图片
+  clearAll: function () {
+    this.customImages = [];
+    localStorage.removeItem('linklink_custom_images');
+  },
+
+  // 导出自定义图片数据为JSON文件
+  exportImages: function () {
+    try {
+      const dataStr = JSON.stringify(this.customImages);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'linklink_custom_images.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      console.log('成功导出自定义图片数据');
+    } catch (e) {
+      console.error('导出自定义图片失败:', e);
+      alert('导出图片失败，请重试');
+    }
+  },
+
+  // 从JSON文件导入自定义图片数据
+  importImages: function (fileContent) {
+    try {
+      const importedImages = JSON.parse(fileContent);
+      // 验证导入的数据格式
+      if (Array.isArray(importedImages)) {
+        this.customImages = importedImages;
+        this.saveToStorage();
+        console.log('成功导入自定义图片数据，共', this.customImages.length, '张');
+        return true;
+      } else {
+        throw new Error('无效的图片数据格式');
+      }
+    } catch (e) {
+      console.error('导入自定义图片失败:', e);
+      alert('导入图片失败，请检查文件格式是否正确');
+      return false;
+    }
+  }
+}
+  ;
+
+
+// 创建自定义图片管理器实例
+const customImageManager = new CustomImageManager();
+
 LinkGame.prototype = {
   init: function (isReset) {
     var self = this;
     this.stack = [];
-    this.iconTypeCount = this.level + 11; // 图片的种类
+
     this.count = (this.rows - 2) * (this.cols - 2); // 图片的总数
+    // 计算所需的图片种类数量
+    // 如果有自定义图片，确保不超过自定义图片的数量
+    var minRequiredTypes = Math.max(11, this.level + 11);
+    if (customImageManager && customImageManager.hasImages()) {
+      // 自定义图片模式下，图片种类数量取自定义图片数量和所需最小数量的较小值
+      this.iconTypeCount = Math.min(customImageManager.getImages().length, Math.ceil(this.count / 2));
+      console.log('自定义图片模式，图片种类数量:', this.iconTypeCount);
+    } else {
+      // 默认模式
+      this.iconTypeCount = minRequiredTypes;
+    }
     this.remain = this.count; // 剩余的未有消去的图片
     this.pictures = []; // 图片集合
     this.linkPictures = [];
@@ -583,6 +714,12 @@ LinkGame.prototype = {
       self.leftDisorderTime = 5;
       $('.game-over').addClass('hidden');
       self.reset();
+    }).on('click', '.custom-pics-btn', function () {
+      // 切换到图片上传界面
+      $('.game-box').addClass('hidden');
+      $('.init-box').removeClass('hidden');
+      // 重新加载预览图
+      renderImagePreview();
     });
 
     // window.onbeforeunload = function (event) {
@@ -593,8 +730,105 @@ LinkGame.prototype = {
 
 
 $(function () {
+  // 上传图片按钮点击事件
+  $('#upload-btn').click(function () {
+    $('#image-upload').click();
+  });
+
+  // 导出图片配置按钮点击事件
+  $('#export-btn').click(function () {
+    customImageManager.exportImages();
+  });
+
+  // 导入图片配置按钮点击事件
+  $('#import-btn').click(function () {
+    $('#import-upload').click();
+  });
+
+  // 导入文件选择后的处理
+  $('#import-upload').on('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      // 导入图片配置
+      if (customImageManager.importImages(e.target.result)) {
+        // 导入成功后重新渲染预览
+        renderImagePreview();
+        alert('图片配置导入成功！');
+      }
+    };
+    reader.readAsText(file);
+
+    // 清空文件选择
+    this.value = '';
+  });
+
+  // 图片选择后的处理
+  $('#image-upload').on('change', function (e) {
+    var files = e.target.files;
+    if (!files || files.length === 0) {
+      return;
+    }
+
+    // 处理选择的图片
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      if (!file.type.match('image.*')) {
+        alert('请选择图片文件！');
+        continue;
+      }
+
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        // 添加到自定义图片管理器
+        customImageManager.addImage(e.target.result);
+        // 渲染预览
+        renderImagePreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 清空文件选择，以便重复选择相同文件
+    this.value = '';
+  });
+
+  // 渲染图片预览
+  function renderImagePreview() {
+    var previewContainer = $('#upload-preview');
+    previewContainer.empty();
+
+    var images = customImageManager.getImages();
+    if (images.length === 0) {
+      previewContainer.append('<p style="color: white;">暂无自定义图片</p>');
+      return;
+    }
+
+    for (var i = 0; i < images.length; i++) {
+      var imgItem = $('<div class="upload-preview-item"></div>');
+      var img = $('<img src="' + images[i] + '" alt="自定义图片' + (i + 1) + '">');
+      var removeBtn = $('<button class="remove-btn" data-index="' + i + '">×</button>');
+
+      imgItem.append(img);
+      imgItem.append(removeBtn);
+      previewContainer.append(imgItem);
+    }
+
+    // 添加删除按钮事件
+    $('.remove-btn').click(function () {
+      var index = parseInt($(this).data('index'));
+      customImageManager.removeImage(index);
+      renderImagePreview();
+    });
+  }
+
+  // 开始游戏按钮点击事件
   $('.start-btn').click(function () {
-    $('audio').get(0).play();
+    // 注释掉音频播放，因为页面中没有audio元素
+    // $('audio').get(0).play();
     $('.init-box').addClass('hidden');
     $('.game-box').removeClass('hidden');
     var gameConfig = {
@@ -602,8 +836,11 @@ $(function () {
       cellHeight: 42,
       rows: 7,
       cols: 10,
-      level: 0,
+      level: 0
     }
     new LinkGame(gameConfig).init();
   });
+
+  // 初始加载时渲染图片预览
+  renderImagePreview();
 });

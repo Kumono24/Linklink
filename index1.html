@@ -1,17 +1,31 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport"
-        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>Document</title>
+  <title>连连看 - 自定义图片版</title>
+  <!-- 添加网站图标 -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/0.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./images/0.png">
   <link rel="stylesheet" href="./main.css">
 </head>
+
 <body>
   <div class="wrapper">
     <div class="init-box">
       <div class="start-btn">
+      </div>
+      <!-- 添加图片上传区域 -->
+      <div class="upload-area">
+        <input type="file" id="image-upload" accept="image/*" multiple style="display: none;">
+        <input type="file" id="import-upload" accept=".json" style="display: none;">
+        <button id="upload-btn" class="upload-btn">选择图片</button>
+        <button id="export-btn" class="upload-btn">导出图片配置</button>
+        <button id="import-btn" class="upload-btn">导入图片配置</button>
+        <div id="upload-preview" class="upload-preview"></div>
       </div>
     </div>
     <div class="game-box hidden">
@@ -20,6 +34,8 @@
         <div class="level"></div>
         <div class="disorder"></div>
         <div class="scoring"></div>
+        <!-- 返回主页面按钮 -->
+        <button class="custom-pics-btn">返回主页</button>
       </div>
       <div class="game-area">
         <table id="game">
@@ -32,10 +48,10 @@
       <div class="history-score"></div>
       <div class="replay-btn"></div>
     </div>
-    <audio class="hidden" src="http://mp3.9ku.com/hot/2010/10-19/400027.mp3" loop="loop"></audio>
 
   </div>
   <script src="//cdn.bootcss.com/zepto/1.2.0/zepto.min.js"></script>
   <script src="./main.js"></script>
 </body>
+
 </html>
